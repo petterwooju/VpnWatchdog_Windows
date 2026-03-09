@@ -1,0 +1,177 @@
+﻿<Window x:Class="VpnWatchdog.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="{Binding AppTitle}" Height="560" Width="900"
+        MinHeight="480" MinWidth="780"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top bar -->
+        <DockPanel Grid.Row="0">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding AppTitle}"/>
+                <TextBlock Foreground="#666" Text="{Binding StatusSummary}" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <Border DockPanel.Dock="Right" Background="#2D6CDF" CornerRadius="6" Padding="10,4" VerticalAlignment="Top">
+                <TextBlock Foreground="White" FontWeight="SemiBold" Text="{Binding State}"/>
+            </Border>
+        </DockPanel>
+
+        <!-- Main -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Status card -->
+            <Border Grid.Column="0" BorderBrush="#DDD" BorderThickness="1" CornerRadius="8" Padding="14">
+                <StackPanel>
+                    <TextBlock FontSize="16" FontWeight="SemiBold" Text="状态（Status）"/>
+
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="#666" Text="VPN 状态（VPN）"/>
+                        <TextBlock Grid.Column="1" Text="{Binding VpnLinkState}"/>
+                    </Grid>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="#666" Text="探测（Probe）"/>
+                        <TextBlock Grid.Column="1" Text="{Binding ProbeState}"/>
+                    </Grid>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="#666" Text="探测目标（Target）"/>
+                        <TextBlock Grid.Column="1" Text="{Binding ProbeTarget}"/>
+                    </Grid>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="#666" Text="延迟（Latency）"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Latency}"/>
+                    </Grid>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="#666" Text="失败原因（Reason）"/>
+                        <TextBlock Grid.Column="1" Text="{Binding FailureReason}" TextWrapping="Wrap"/>
+                    </Grid>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="#666" Text="公网IP（Public IP）"/>
+                        <TextBlock Grid.Column="1" Text="{Binding PublicIp}"/>
+                    </Grid>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="#666" Text="国家/地区（Country）"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Country}"/>
+                    </Grid>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="#666" Text="城市（City）"/>
+                        <TextBlock Grid.Column="1" Text="{Binding City}"/>
+                    </Grid>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="#666" Text="ISP（Provider）"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Isp}" TextWrapping="Wrap"/>
+                    </Grid>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="#666" Text="下载（Download）"/>
+                        <TextBlock Grid.Column="1" Text="{Binding DownloadSpeed}"/>
+                    </Grid>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="#666" Text="上传（Upload）"/>
+                        <TextBlock Grid.Column="1" Text="{Binding UploadSpeed}"/>
+                    </Grid>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="#666" Text="连续失败（Fails）"/>
+                        <TextBlock Grid.Column="1" Text="{Binding ConsecutiveFailures}"/>
+                    </Grid>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="#666" Text="暂停剩余（Pause Remaining）"/>
+                        <TextBlock Grid.Column="1" Text="{Binding PauseRemaining}"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Actions card -->
+            <Border Grid.Column="2" BorderBrush="#DDD" BorderThickness="1" CornerRadius="8" Padding="14">
+                <StackPanel>
+                    <TextBlock FontSize="16" FontWeight="SemiBold" Text="操作（Actions）"/>
+
+                    <WrapPanel Margin="0,12,0,0">
+                        <Button MinWidth="180" Padding="14,8" Margin="0,0,8,8" Content="暂停看门狗（Pause）" Command="{Binding PauseWatchdogCommand}"/>
+                        <Button MinWidth="200" Padding="14,8" Margin="0,0,8,8" Content="重启看门狗（Restart）" Command="{Binding RestartWatchdogCommand}"/>
+                    </WrapPanel>
+
+                    <TextBlock Margin="0,10,0,0" FontWeight="SemiBold" Text="最近事件（Recent Events）"/>
+                    <ListBox Margin="0,6,0,0" ItemsSource="{Binding RecentEvents}" Height="260"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

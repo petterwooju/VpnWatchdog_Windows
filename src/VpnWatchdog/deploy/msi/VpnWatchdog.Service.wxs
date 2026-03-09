@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package
+    Name="VpnWatchdog"
+    Manufacturer="SaigeBot"
+    Version="$(var.ProductVersion)"
+    UpgradeCode="{7A2B8D1F-3E43-4B64-9A76-4D6B7C0E9E5A}"
+    Language="1033"
+    Codepage="65001"
+    Scope="perMachine">
+
+    <!-- Force admin elevation (UAC prompt on double-click). -->
+    <Property Id="MSIUSEREALADMINDETECTION" Value="1" />
+
+    <!-- Service Recovery / 服务恢复策略：1min,1min,5min; reset=1day -->
+    <CustomAction Id="SetServiceRecovery"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Directory="SystemFolder"
+                  ExeCommand='sc.exe failure "VpnWatchdog" reset= 86400 actions= restart/60000/restart/60000/restart/300000' />
+
+    <CustomAction Id="SetServiceFailureFlag"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Directory="SystemFolder"
+                  ExeCommand='sc.exe failureflag "VpnWatchdog" 1' />
+
+    <CustomAction Id="RemoveProgramData"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Directory="SystemFolder"
+                  ExeCommand='cmd.exe /c rmdir /s /q "[CommonAppDataFolder]VpnWatchdog"' />
+
+    <!-- Grant start/stop permission of the service to BUILTIN\Users (no UAC for UI) -->
+    <CustomAction Id="GrantServiceControlAcl"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Directory="SystemFolder"
+                  ExeCommand='powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "try { $name=\"VpnWatchdog\"; $raw=(sc.exe sdshow $name | Select-Object -Last 1).Trim(); if(-not $raw){ exit 0 }; if($raw -notmatch \"\(A;;RPWP;;;BU\)\"){ if($raw.StartsWith(\"D:\")){ $new=\"D:(A;;RPWP;;;BU)\" + $raw.Substring(2); sc.exe sdset $name $new | Out-Null } } } catch { } ; exit 0"' />
+
+    <!-- (Optional fallback) Create service start/stop helper tasks (run as SYSTEM) -->
+    <CustomAction Id="CreateServiceControlTasks"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Directory="SystemFolder"
+                  ExeCommand='cmd.exe /c schtasks /Create /F /TN "VpnWatchdog_Service_Start" /SC ONCE /ST 00:00 /RL HIGHEST /RU SYSTEM /TR "[SystemFolder]sc.exe start VpnWatchdog" &amp; schtasks /Create /F /TN "VpnWatchdog_Service_Stop" /SC ONCE /ST 00:00 /RL HIGHEST /RU SYSTEM /TR "[SystemFolder]sc.exe stop VpnWatchdog" &amp; exit /b 0' />
+
+    <CustomAction Id="RemoveServiceControlTasks"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Directory="SystemFolder"
+                  ExeCommand='cmd.exe /c schtasks /Delete /F /TN "VpnWatchdog_Service_Start" &amp; schtasks /Delete /F /TN "VpnWatchdog_Service_Stop" &amp; exit /b 0' />
+
+    <!-- UI auto-start at user logon (shows window) -->
+    <CustomAction Id="CreateUiAutostartTask"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Directory="SystemFolder"
+                  ExeCommand='cmd.exe /c schtasks /Create /F /TN "VpnWatchdog_UI_AutoStart" /SC ONLOGON /RL LIMITED /RU "[LogonUser]" /IT /TR "\"[INSTALLFOLDER]VpnWatchdog.App.exe\"" &amp; exit /b 0' />
+
+    <CustomAction Id="RemoveUiAutostartTask"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Directory="SystemFolder"
+                  ExeCommand='cmd.exe /c schtasks /Delete /F /TN "VpnWatchdog_UI_AutoStart" &amp; exit /b 0' />
+
+    <!-- Grant Users modify permission on ProgramData folder so customers can edit config/logs -->
+    <CustomAction Id="GrantProgramDataAcl"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Directory="SystemFolder"
+                  ExeCommand='cmd.exe /c if not exist "[CommonAppDataFolder]VpnWatchdog" mkdir "[CommonAppDataFolder]VpnWatchdog" &amp; icacls "[CommonAppDataFolder]VpnWatchdog" /grant "Users:(OI)(CI)M" /T &amp; exit /b 0' />
+
+    <InstallExecuteSequence>
+      <!-- Run after service is installed; skip on uninstall -->
+      <Custom Action="SetServiceRecovery" After="InstallServices" Condition='NOT (REMOVE="ALL")' />
+      <Custom Action="SetServiceFailureFlag" After="SetServiceRecovery" Condition='NOT (REMOVE="ALL")' />
+
+      <!-- Install/upgrade: grant ProgramData folder permissions -->
+      <Custom Action="GrantProgramDataAcl" After="InstallFiles" Condition='NOT (REMOVE="ALL")' />
+
+      <!-- Install/upgrade: grant service control permissions -->
+      <Custom Action="GrantServiceControlAcl" After="InstallServices" Condition='NOT (REMOVE="ALL")' />
+
+      <!-- Install/upgrade: create helper tasks -->
+      <Custom Action="CreateServiceControlTasks" After="GrantServiceControlAcl" Condition='NOT (REMOVE="ALL")' />
+      <Custom Action="CreateUiAutostartTask" After="InstallFiles" Condition='NOT (REMOVE="ALL")' />
+
+      <!-- Uninstall cleanup: delete ProgramData (config+logs) -->
+      <Custom Action="RemoveProgramData" After="RemoveFiles" Condition='REMOVE="ALL"' />
+
+      <!-- Uninstall cleanup: remove helper tasks -->
+      <Custom Action="RemoveUiAutostartTask" After="RemoveFiles" Condition='REMOVE="ALL"' />
+      <Custom Action="RemoveServiceControlTasks" After="RemoveUiAutostartTask" Condition='REMOVE="ALL"' />
+    </InstallExecuteSequence>
+
+
+    <SummaryInformation Description="VPN Watchdog (01.lynx) Windows Service" />
+
+    <!-- Major upgrade: allow install over old version -->
+    <MajorUpgrade DowngradeErrorMessage="A newer version of VpnWatchdog is already installed." />
+
+    <MediaTemplate />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="VpnWatchdog" />
+    </StandardDirectory>
+
+    <!-- Desktop shortcuts -->
+    <StandardDirectory Id="DesktopFolder" />
+
+    <!-- Start Menu shortcuts / 开始菜单快捷方式 -->
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ProgramMenuDir" Name="VpnWatchdog" />
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="VpnWatchdog" Level="1">
+      <ComponentGroupRef Id="MainComponents" />
+      <ComponentGroupRef Id="ShortcutComponents" />
+      <ComponentGroupRef Id="DesktopShortcutComponents" />
+    </Feature>
+
+    <!-- Wix standard UI with InstallDir -->
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <UIRef Id="WixUI_ErrorProgressText" />
+
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="DesktopShortcutComponents" Directory="DesktopFolder">
+      <Component Id="DesktopShortcuts" Guid="{B4636F1B-3E26-4F16-9D88-DA2B3D3F8C20}">
+        <Shortcut Id="DesktopControlPanelShortcut"
+                  Name="VpnWatchdog — 控制面板 (Control Panel)"
+                  Description="Open VpnWatchdog control panel"
+                  Target="[INSTALLFOLDER]VpnWatchdog.App.exe" />
+        <RemoveFolder Id="RemoveDesktopFolderEntry" Directory="DesktopFolder" On="uninstall" />
+        <RegistryValue Root="HKLM" Key="Software\SaigeBot\VpnWatchdog" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="ShortcutComponents" Directory="ProgramMenuDir">
+      <Component Id="StartMenuShortcuts" Guid="{F9E9C7D7-1C43-4D75-9C61-0D4A2A2F8F6B}">
+        <!-- Control Panel UI -->
+        <Shortcut Id="ControlPanelShortcut"
+                  Name="VpnWatchdog — 控制面板 (Control Panel)"
+                  Description="Open VpnWatchdog control panel"
+                  Target="[INSTALLFOLDER]VpnWatchdog.App.exe" />
+
+        <!-- Open logs folder -->
+        <Shortcut Id="OpenLogsShortcut"
+                  Name="VpnWatchdog — 打开日志 (Open Logs)"
+                  Description="Open VpnWatchdog logs folder"
+                  Target="[WindowsFolder]explorer.exe"
+                  Arguments="[CommonAppDataFolder]VpnWatchdog\logs" />
+
+        <!-- Open config file -->
+        <Shortcut Id="OpenConfigShortcut"
+                  Name="VpnWatchdog — 打开配置 (Open Config)"
+                  Description="Open VpnWatchdog config.json"
+                  Target="[WindowsFolder]explorer.exe"
+                  Arguments="[CommonAppDataFolder]VpnWatchdog\config.json" />
+
+        <RemoveFolder Id="RemoveProgramMenuDir" Directory="ProgramMenuDir" On="uninstall" />
+        <RegistryValue Root="HKLM" Key="Software\SaigeBot\VpnWatchdog" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="MainComponents" Directory="INSTALLFOLDER">
+
+      <!-- Windows Service executable (must be explicit for ServiceInstall) -->
+      <Component Id="ServiceExeComponent" Guid="{5A2D1C79-86A6-4B0E-9A6A-8D8E6E7F0C11}">
+        <File Id="ServiceExe" Source="$(var.ServiceDir)\VpnWatchdog.Service.exe" KeyPath="yes" />
+
+        <ServiceInstall
+          Id="VpnWatchdogServiceInstall"
+          Name="VpnWatchdog"
+          DisplayName="VpnWatchdog"
+          Description="VPN Watchdog service (01.lynx)"
+          Start="auto"
+          Type="ownProcess"
+          ErrorControl="normal"
+          Account="LocalSystem" />
+
+        <ServiceControl
+          Id="VpnWatchdogServiceControl"
+          Name="VpnWatchdog"
+          Start="install"
+          Stop="both"
+          Remove="uninstall"
+          Wait="yes" />
+      </Component>
+
+      <!-- Service published files -->
+      <!-- Self-contained single-file publish: keep service appsettings. -->
+      <Files Include="$(var.ServiceDir)\appsettings*.json" />
+
+      <!-- UI published files -->
+      <Files Include="$(var.UiDir)\VpnWatchdog.App.exe" />
+
+    </ComponentGroup>
+  </Fragment>
+</Wix>

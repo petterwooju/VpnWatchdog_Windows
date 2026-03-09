@@ -1,0 +1,46 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VpnWatchdog.Core", "VpnWatchdog.Core\VpnWatchdog.Core.csproj", "{7C491A86-B213-44B1-9A9E-57EC82E0ADD5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VpnWatchdog.Infrastructure", "VpnWatchdog.Infrastructure\VpnWatchdog.Infrastructure.csproj", "{F15EC9EB-9A7B-4449-99A8-46EA8FD01736}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VpnWatchdog.Shared", "VpnWatchdog.Shared\VpnWatchdog.Shared.csproj", "{387134AE-8A86-47BE-8F38-E1655343F5C8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VpnWatchdog.App", "VpnWatchdog.App\VpnWatchdog.App.csproj", "{B4737471-FBCB-44D5-B16D-3AAF74324572}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VpnWatchdog.Service", "VpnWatchdog.Service\VpnWatchdog.Service.csproj", "{947B99AE-5A85-4F1D-A3D6-137672997C56}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7C491A86-B213-44B1-9A9E-57EC82E0ADD5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7C491A86-B213-44B1-9A9E-57EC82E0ADD5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7C491A86-B213-44B1-9A9E-57EC82E0ADD5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7C491A86-B213-44B1-9A9E-57EC82E0ADD5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F15EC9EB-9A7B-4449-99A8-46EA8FD01736}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F15EC9EB-9A7B-4449-99A8-46EA8FD01736}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F15EC9EB-9A7B-4449-99A8-46EA8FD01736}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F15EC9EB-9A7B-4449-99A8-46EA8FD01736}.Release|Any CPU.Build.0 = Release|Any CPU
+		{387134AE-8A86-47BE-8F38-E1655343F5C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{387134AE-8A86-47BE-8F38-E1655343F5C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{387134AE-8A86-47BE-8F38-E1655343F5C8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{387134AE-8A86-47BE-8F38-E1655343F5C8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B4737471-FBCB-44D5-B16D-3AAF74324572}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B4737471-FBCB-44D5-B16D-3AAF74324572}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B4737471-FBCB-44D5-B16D-3AAF74324572}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B4737471-FBCB-44D5-B16D-3AAF74324572}.Release|Any CPU.Build.0 = Release|Any CPU
+		{947B99AE-5A85-4F1D-A3D6-137672997C56}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{947B99AE-5A85-4F1D-A3D6-137672997C56}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{947B99AE-5A85-4F1D-A3D6-137672997C56}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{947B99AE-5A85-4F1D-A3D6-137672997C56}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

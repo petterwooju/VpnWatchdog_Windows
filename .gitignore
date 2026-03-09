@@ -1,0 +1,22 @@
+# Build outputs
+**/bin/
+**/obj/
+**/.vs/
+
+# Publish outputs
+**/publish/
+
+# Packaging outputs
+**/out/
+**/*.msi
+**/*.exe
+**/*.cab
+**/*.wixpdb
+**/*.wixobj
+
+# Logs
+*.log
+
+# OS
+Thumbs.db
+.DS_Store

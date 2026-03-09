@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-VpnWatchdog.Service-165e2747-67c1-4d45-966f-3f0b63131231</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="8.0.0" />
+    <PackageReference Include="Serilog" Version="3.1.1" />
+    <PackageReference Include="Serilog.Extensions.Hosting" Version="8.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VpnWatchdog.Core\VpnWatchdog.Core.csproj" />
+    <ProjectReference Include="..\VpnWatchdog.Infrastructure\VpnWatchdog.Infrastructure.csproj" />
+    <ProjectReference Include="..\VpnWatchdog.Shared\VpnWatchdog.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <!-- Needed to use PipeSecurity / NamedPipeServerStreamAcl on .NET 8 (Windows) -->
+  <ItemGroup>
+    <Reference Include="System.IO.Pipes.AccessControl">
+      <HintPath>C:\Program Files\dotnet\shared\Microsoft.NETCore.App\8.0.3\System.IO.Pipes.AccessControl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>
